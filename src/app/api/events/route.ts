@@ -148,9 +148,10 @@ export async function GET() {
 
     await connectDB();
 
-    const events = await Event.find()
-      .sort({ createdAt: -1 })
-      .lean();
+    // Inside src/app/api/events/route.ts -> GET()
+const events = await Event.find({ createdBy: admin.adminId })
+  .sort({ createdAt: -1 })
+  .lean();
 
     return NextResponse.json({
       success: true,

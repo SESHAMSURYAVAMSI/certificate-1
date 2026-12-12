@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { GridFSBucket } from "mongodb";
@@ -119,12 +118,12 @@ async function uploadEventImage(file: File) {
   const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
   const uploadStream = bucket.openUploadStream(safeFileName, {
-  metadata: {
-    contentType: detectedMime,
-    originalName: file.name,
-    purpose: "event-image",
-  },
-});
+    metadata: {
+      contentType: detectedMime,
+      originalName: file.name,
+      purpose: "event-image",
+    },
+  });
 
   await new Promise<void>((resolve, reject) => {
     uploadStream.once("finish", resolve);
@@ -186,7 +185,10 @@ export async function GET(
 
     await connectDB();
 
-    const event = await Event.findById(id).lean();
+    const event = await Event.findOne({
+      _id: id,
+      createdBy: admin.adminId,
+    }).lean();
 
     if (!event) {
       return NextResponse.json(
@@ -303,7 +305,10 @@ export async function PATCH(
 
     await connectDB();
 
-    const currentEvent = await Event.findById(id);
+    const currentEvent = await Event.findOne({
+      _id: id,
+      createdBy: admin.adminId,
+    });
 
     if (!currentEvent) {
       return NextResponse.json(
@@ -348,8 +353,8 @@ export async function PATCH(
       updateData.imageFileSize = uploaded.fileSize;
     }
 
-    const event = await Event.findByIdAndUpdate(
-      id,
+    const event = await Event.findOneAndUpdate(
+      { _id: id, createdBy: admin.adminId },
       updateData,
       { new: true, runValidators: true }
     ).lean();
@@ -409,6 +414,7 @@ export async function DELETE(
       );
     }
 
+    // Remove this block if you want regular "admin" accounts to delete their own events
     if (admin.role !== "superadmin") {
       return NextResponse.json(
         {
@@ -430,7 +436,10 @@ export async function DELETE(
 
     await connectDB();
 
-    const event = await Event.findByIdAndDelete(id);
+    const event = await Event.findOneAndDelete({
+      _id: id,
+      createdBy: admin.adminId,
+    });
 
     if (!event) {
       return NextResponse.json(

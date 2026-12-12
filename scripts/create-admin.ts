@@ -1,61 +1,60 @@
+import "dotenv/config";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+import Admin from "../src/models/Admin";
 
-import { loadEnvConfig } from "@next/env";
-
-// Load environment variables BEFORE importing application modules.
-loadEnvConfig(process.cwd());
+dotenv.config({ path: ".env.local" });
 
 async function createAdmin() {
-  try {
-    const { connectDB } = await import("../src/lib/mongodb");
-    const Admin = (await import("../src/models/Admin")).default;
-    const bcrypt = await import("bcryptjs");
-    const mongoose = (await import("mongoose")).default;
+  const [, , name, email, password, roleArg] = process.argv;
 
-    const name = process.env.ADMIN_NAME;
-    const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
-    const password = process.env.ADMIN_PASSWORD;
-
-    if (!name || !email || !password) {
-      throw new Error(
-        "Please configure ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in .env.local"
-      );
-    }
-
-    if (password.length < 12) {
-      throw new Error("Admin password must contain at least 12 characters.");
-    }
-
-    await connectDB();
-
-    const existingAdmin = await Admin.findOne({ email });
-
-    if (existingAdmin) {
-      console.log("Admin account already exists.");
-      return;
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    await Admin.create({
-      name,
-      email,
-      passwordHash,
-      role: "superadmin",
-      isActive: true,
-    });
-
-    console.log("Admin account created successfully!");
-    console.log(`Admin email: ${email}`);
-  } catch (error) {
-    console.error("Admin creation failed:", error);
-    process.exitCode = 1;
-  } finally {
-    const mongoose = (await import("mongoose")).default;
-
-    if (mongoose.connection.readyState !== 0) {
-      await mongoose.disconnect();
-    }
+  if (!name || !email || !password) {
+    console.error(
+      'Usage: npx tsx scripts/create-admin.ts "Full Name" "admin@meety.com" "Password123!" [admin|superadmin]'
+    );
+    process.exit(1);
   }
+
+  const role = roleArg === "superadmin" ? "superadmin" : "admin";
+  const uri = process.env.MONGODB_URI;
+
+  if (!uri) {
+    throw new Error("MONGODB_URI is missing in .env.local");
+  }
+
+  await mongoose.connect(uri, { dbName: "certificates" });
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const existing = await Admin.findOne({ email: normalizedEmail });
+
+  if (existing) {
+    console.error(`Admin with email ${normalizedEmail} already exists.`);
+    await mongoose.disconnect();
+    process.exit(1);
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  const admin = await Admin.create({
+    name: name.trim(),
+    email: normalizedEmail,
+    passwordHash,
+    role,
+    isActive: true,
+  });
+
+  console.log("Admin created successfully:", {
+    id: admin._id.toString(),
+    name: admin.name,
+    email: admin.email,
+    role: admin.role,
+  });
+
+  await mongoose.disconnect();
 }
 
-createAdmin();
+createAdmin().catch((err) => {
+  console.error("Failed to create admin:", err);
+  process.exit(1);
+});

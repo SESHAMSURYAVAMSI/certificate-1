@@ -59,38 +59,44 @@ export default function AdminLoginPage() {
           <div className="absolute -right-20 top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="absolute -right-10 top-32 h-44 w-44 rounded-full border border-white/10" />
 
-          <div className="relative">
-            <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg">
-              <img
-                src="/logo.png"
-                alt="OnsiteWala — Connecting people, Enhancing events."
-                className="h-10 w-auto object-contain"
-              />
+          <div className="relative space-y-8">
+            <div className="space-y-3">
+              <span className="inline-flex items-center rounded-xl border border-orange-300/30 bg-orange-300/10 px-4 py-2 text-xs font-semibold tracking-wider text-orange-200">
+                ADMINISTRATION PORTAL
+              </span>
+              <p className="whitespace-nowrap text-lg font-semibold tracking-tight text-white">
+                Certificate Management System
+              </p>
             </div>
-            <p className="mt-3 text-xs font-medium text-orange-200">
-              Certificate Management System
-            </p>
+
+            <div className="space-y-2.5 pt-2">
+              <p className="text-xs font-medium uppercase tracking-widest text-orange-200/75">
+                Powered by
+              </p>
+              <div className="inline-flex rounded-2xl bg-white px-4 py-2.5 shadow-lg">
+                <img
+                  src="/logo.png"
+                  alt="OnsiteWala — Connecting people, Enhancing events."
+                  className="h-20 w-auto object-contain"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-4">
+              <h1 className="whitespace-nowrap text-2xl font-bold leading-tight tracking-tight lg:text-3xl">
+                Create. Manage.{" "}
+                <span className="text-orange-400">Celebrate.</span>
+              </h1>
+
+              <p className="max-w-sm text-sm leading-7 text-orange-100/75">
+                A smarter way to manage events, design certificates and
+                deliver recognition to every participant.
+              </p>
+            </div>
           </div>
 
-          <div className="relative space-y-5">
-            <span className="rounded-full border border-orange-300/30 bg-orange-300/10 px-4 py-2 text-xs font-medium text-orange-200">
-              ADMINISTRATION PORTAL
-            </span>
-
-            <h1 className="text-4xl font-bold leading-tight tracking-tight">
-              Create. Manage.
-              <br />
-              <span className="text-orange-400">Celebrate.</span>
-            </h1>
-
-            <p className="max-w-sm text-sm leading-7 text-orange-100/75">
-              A smarter way to manage events, design certificates and
-              deliver recognition to every participant.
-            </p>
-          </div>
-
-          <p className="relative text-xs text-orange-200/60">
-            © 2026 OnsiteWala. All rights reserved.
+          <p className="relative pt-8 text-xs text-orange-200/60">
+            © 2027 Onsitewala. All rights reserved.
           </p>
         </section>
 
